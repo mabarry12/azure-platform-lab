@@ -80,3 +80,20 @@ resource "azurerm_subnet_network_security_group_association" "data" {
   subnet_id                 = azurerm_subnet.data.id
   network_security_group_id = azurerm_network_security_group.data.id
 }
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_key_vault" "lab" {
+  name                       = "kv-lab-${var.suffix}"
+  location                   = azurerm_resource_group.lab.location
+  resource_group_name        = azurerm_resource_group.lab.name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = true
+  soft_delete_retention_days = 7
+}
+
+resource "azurerm_role_assignment" "me_secrets" {
+  scope                = azurerm_key_vault.lab.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
