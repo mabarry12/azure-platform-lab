@@ -46,6 +46,17 @@ resource "azurerm_network_security_group" "app" {
     source_address_prefix      = "Internet"
     destination_address_prefix = "*"
   }
+ security_rule{
+    name		       = "deny-any-vnet"
+    priority    	       = 200
+    direction		       = "Inbound"
+    access	  	       = "Deny"
+    protocol		       = "*"
+    source_port_range	       = "*"
+    destination_port_range = "*"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "*"
+  }
 }
 
 resource "azurerm_network_security_group" "data" {
