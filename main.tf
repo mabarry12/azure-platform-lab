@@ -12,6 +12,7 @@ module "network" {
   subnets = {
     app  = "10.20.1.0/24"
     data = "10.20.2.0/24"
+    mgmt = "10.20.3.0/24"
   }
 }
 
