@@ -12,3 +12,9 @@ variable "suffix" {
     error_message = "Use 3 to 8 lowercase letters or digits."
   }
 }
+variable "admin_object_id" {
+  type        = string
+  description = "Object ID of the user who manages secrets in the vault"
+}
+
+
