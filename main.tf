@@ -1,4 +1,4 @@
-resource "azurerm_resource_group" "lab" {
+ resource "azurerm_resource_group" "lab" {
   name     = "rg-platform-lab"
   location = var.location
 }
