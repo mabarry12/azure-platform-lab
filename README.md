@@ -14,6 +14,5 @@ A small Azure environment built with Terraform.
 - Secret values are set outside Terraform, so they are not stored in state
 - Tested by destroying and rebuilding the full environment from code
 ## What I would add for production
-- A security group for the management subnet
 - Private endpoint and purge protection for Key Vault
 - Separate environments, and changes only through a reviewed pipeline
