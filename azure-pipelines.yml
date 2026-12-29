@@ -61,3 +61,49 @@ stages:
           - publish: $(System.DefaultWorkingDirectory)/tfplan
             artifact: tfplan
             displayName: Save the plan
+
+  - stage: Apply
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Apply
+        environment: lab
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - download: current
+                  artifact: tfplan
+
+                - bash: |
+                    set -euo pipefail
+                    cd "$(Agent.TempDirectory)"
+                    base="https://releases.hashicorp.com/terraform/$(tfVersion)"
+                    zip="terraform_$(tfVersion)_linux_amd64.zip"
+                    curl -fsSLO "$base/$zip"
+                    curl -fsSLO "$base/terraform_$(tfVersion)_SHA256SUMS"
+                    grep "$zip" "terraform_$(tfVersion)_SHA256SUMS" | sha256sum -c -
+                    sudo unzip -o "$zip" terraform -d /usr/local/bin
+                  displayName: Install Terraform
+
+                - task: AzureCLI@2
+                  displayName: Apply the saved plan
+                  inputs:
+                    azureSubscription: sc-platform-lab
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: true
+                    inlineScript: |
+                      set -euo pipefail
+                      export ARM_USE_OIDC=true
+                      export ARM_CLIENT_ID="$servicePrincipalId"
+                      export ARM_TENANT_ID="$tenantId"
+                      export ARM_OIDC_TOKEN="$idToken"
+                      export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+
+                      terraform init -input=false
+                      terraform apply -input=false "$(Pipeline.Workspace)/tfplan/tfplan"
+                  env:
+                    TF_IN_AUTOMATION: "true"
