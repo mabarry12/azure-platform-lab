@@ -100,6 +100,23 @@ resource "azurerm_network_security_group" "data" {
     destination_address_prefix = "*"
   }
 }
+resource "azurerm_network_security_group" "mgmt" {
+  name                = "nsg-mgmt"
+  location            = azurerm_resource_group.lab.location
+  resource_group_name = azurerm_resource_group.lab.name
+
+  security_rule {
+    name                       = "deny-any-vnet"
+    priority                   = 200
+    direction                  = "Inbound"
+    access                     = "Deny"
+    protocol                   = "*"
+    source_port_range          = "*"
+    destination_port_range     = "*"
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "*"
+  }
+}
 
 resource "azurerm_subnet_network_security_group_association" "app" {
   subnet_id                 = module.network.subnet_ids["app"]
@@ -110,6 +127,12 @@ resource "azurerm_subnet_network_security_group_association" "data" {
   subnet_id                 = module.network.subnet_ids["data"]
   network_security_group_id = azurerm_network_security_group.data.id
 }
+
+resource "azurerm_subnet_network_security_group_association" "mgmt" {
+  subnet_id                 = module.network.subnet_ids["mgmt"]
+  network_security_group_id = azurerm_network_security_group.mgmt.id
+}
+
 data "azurerm_client_config" "current" {}
 
 resource "azurerm_key_vault" "lab" {
