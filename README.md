@@ -13,6 +13,10 @@ A small Azure environment built with Terraform.
 - Azure allows traffic inside a VNet by default, so explicit deny rules close that gap
 - Secret values are set outside Terraform, so they are not stored in state
 - Tested by destroying and rebuilding the full environment from code
+## Pipeline
+- Every pull request runs format, validate and plan
+- Changes reach Azure only from main, after a manual approval
+- Azure DevOps signs in with workload identity federation, so no password is stored
 ## What I would add for production
 - Private endpoint and purge protection for Key Vault
-- Separate environments, and changes only through a reviewed pipeline
+- Separate environments
